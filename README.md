@@ -20,13 +20,20 @@ propose a **pre-deployment fitness check** for small and medium-sized companies.
 
 ## Repository structure
 ```
-final/notebooks/
+final/rf/                      Random Forest pipeline (Taeyeong Kim)
+  01_rf_training_and_permutation.ipynb   Balanced UNSW training (20k per group), RF_full (33) vs RF_artifact (39), bundle permutation
+  02_rf_cross_domain_ton_eval.ipynb      UNSW -> ToN transfer evaluation, constant baselines, PSH / packet-size shift checks
+  03_rf_ablation_and_confirm_eval.ipynb  RF_full / RF_noA / RF_noB / RF_noAB on discovery and confirmation samples
+final/notebooks/                LLM experiments and evaluation (Minkyu Kang)
   01_sampling_and_hint.ipynb   UNSW evaluation sample, artifact-feature check, feature bundles, LLM hint rules
   02_test_prep.ipynb           ToN-IoT test sample, label cleaning (attacker-host normals), site-calibrated thresholds
   03_prompt_build.ipynb        LLM prompts (formats f1–f3, hint conditions, ablations, confirmation prompts)
   04_llm_api.ipynb             Gemini 3.5 Flash-Lite runs (discovery + confirmation)
   05_llm_open.ipynb            Qwen3-8B runs (discovery + confirmation)
   06_eval.ipynb                Cost-weighted evaluation, permutation tests, Feature A/B selection, figures for the demo
+demo/                          Streamlit audit console (Taeyeong Kim)
+  streamlit_app.py               4 tabs: site compatibility & gate, rule ON/OFF lab, feature deletion stress test, consensus blind spot
+  requirements.txt
 midterm_eda/                   Midterm EDA of NF-UNSW-NB15-v2 (preliminary exploration)
 ```
 
@@ -39,11 +46,18 @@ midterm_eda/                   Midterm EDA of NF-UNSW-NB15-v2 (preliminary explo
 5. **06:** do **not** re-run cells 13 and 14. They write the pre-registration record (timestamps) into
    `shared_config.json`, and re-running them would overwrite it.
 
+## Running the demo locally
+```
+pip install -r demo/requirements.txt
+streamlit run demo/streamlit_app.py
+```
+All result tables are embedded in the app. A Gemini key is optional (only for custom packets) and is read from Streamlit secrets or the `GEMINI_API_KEY` environment variable.
+
 ## Data
 The datasets are not stored in this repository because of their size.
 - NF-UNSW-NB15-v2 and NF-ToN-IoT-v2 (NetFlow v2 feature sets, University of Queensland):
   https://staff.itee.uq.edu.au/marius/NIDS_datasets/
 
 ## Team
-- LLM experiments, evaluation and presentation: 강민규
-- Random Forest modeling and Streamlit demo: (teammate)
+- Minkyu Kang: LLM experiments, evaluation and presentation
+- Taeyeong Kim: Random Forest modeling and Streamlit demo
