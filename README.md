@@ -20,10 +20,10 @@ propose a **pre-deployment fitness check** for small and medium-sized companies.
 
 ## Repository structure
 ```
-final/rf/                      Random Forest pipeline (Taeyeong Kim)
-  01_rf_training_and_permutation.ipynb   Balanced UNSW training (20k per group), RF_full (33) vs RF_artifact (39), bundle permutation
-  02_rf_cross_domain_ton_eval.ipynb      UNSW -> ToN transfer evaluation, constant baselines, PSH / packet-size shift checks
-  03_rf_ablation_and_confirm_eval.ipynb  RF_full / RF_noA / RF_noB / RF_noAB on discovery and confirmation samples
+final/rf/                      Random Forest pipeline (Taeyeong Kim), follows shared_config.json
+  01_rf_training_and_permutation.ipynb   Balanced UNSW training (20k per group), RF_full (33) vs RF_artifact (39), predictions, discovery bundle permutation
+  02_rf_cross_domain_ton_eval.ipynb      Quick transfer check, constant baselines, PSH / packet-size shift
+  03_rf_ablation_and_confirm_eval.ipynb  RF_full / noA / noB / noAB on both samples, confirmation bundle permutation
 final/notebooks/                LLM experiments and evaluation (Minkyu Kang)
   01_sampling_and_hint.ipynb   UNSW evaluation sample, artifact-feature check, feature bundles, LLM hint rules
   02_test_prep.ipynb           ToN-IoT test sample, label cleaning (attacker-host normals), site-calibrated thresholds
@@ -40,7 +40,9 @@ midterm_eda/                   Midterm EDA of NF-UNSW-NB15-v2 (preliminary explo
 ## How to run
 1. Download the datasets (below) and put the CSV files in a Google Drive folder.
    The notebooks use `/content/drive/MyDrive/인공지능과 보안기술/`. Change `BASE` in the first cell if your folder is different.
-2. Run the notebooks in order (01 → 06) in Google Colab.
+2. Run in Google Colab in this order:
+   `final/notebooks/01` → `02` → `final/rf/01` → `final/rf/02` → `final/notebooks/03` → `04` → `05` →
+   `final/notebooks/06` (cells 1–14) → `final/rf/03` → `final/notebooks/06` (cells 15–19).
 3. **04 (Gemini):** add your own key as a Colab secret named `GEMINI_API_KEY`. No key is stored in this repository.
 4. **05 (Qwen3-8B):** needs a GPU runtime.
 5. **06:** do **not** re-run cells 13 and 14. They write the pre-registration record (timestamps) into
