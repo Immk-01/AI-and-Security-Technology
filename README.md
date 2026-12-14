@@ -2,21 +2,25 @@
 
 Final project for **AI and Security Technology** (Chung-Ang University, Fall 2026).
 
-We train intrusion detectors on one network dataset (NF-UNSW-NB15-v2) and deploy them on another
-(NF-ToN-IoT-v2). We compare a Random Forest, an API LLM (Gemini 3.5 Flash-Lite) and an open LLM (Qwen3-8B).
-We find which features break when a detector is moved to a new network, and use the findings to
-propose a **pre-deployment fitness check** for small and medium-sized companies.
+We train intrusion detectors on NF-UNSW-NB15-v2 and evaluate them on NF-ToN-IoT-v2, a different domain (IoT). We compare a Random Forest, an API LLM (Gemini 3.5 Flash-Lite) and an open LLM (Qwen3-8B).
+We find which features break when a detector is moved to a new domain, what happens when we try to fix them,
+and use the findings to propose a **pre-deployment fitness check** for small and medium-sized companies.
 
 - **Live demo (Streamlit):** https://netflow-nids-audit-console-lyvkdfuaafzexhha3zgnuv.streamlit.app/
 
 ## Key findings
-- Every transferred detector scored worse than random guessing on a risk-weighted cost
-  (Random Forest 1.27 / 1.40, LLMs 1.74–2.03; random guess 1.18).
-- **Feature B = TCP flags** and **Feature A = packet size** changed meaning between the two networks.
-  These two features were chosen by a rule fixed before the confirmation sample was scored.
-- **Port/service information** helps the Random Forest but misleads Gemini. A rule cannot be reused across models without re-checking.
-- **Deleting TCP flags** turns the Random Forest into an alarm cannon (96% false alarms on normal traffic).
-- When all three detectors say "normal", 71–76% of those flows are high-risk attacks.
+- On a risk-weighted cost (lower is better), the Random Forest scored 0.10 on UNSW but 1.27 / 1.40 on the
+  ToN-IoT discovery / confirmation samples: more than 12× worse and worse than random guessing (1.18).
+  The LLMs scored 1.61–2.10. Calling every flow a Group B attack (0.57) beat every model.
+- **TCP flags** and **packet size** changed meaning between the two domains
+  (PSH flag in normal traffic: 78% on UNSW → 23% on ToN-IoT; packet-size effect flips direction).
+  Both were chosen by a rule fixed before the confirmation sample was scored.
+- **Deleting TCP flags** cuts missed intrusions to 0.7% but raises false alarms on normal traffic to 96%.
+- **Port/service information** helps the Random Forest but misleads Gemini, so a rule cannot be reused across models without re-checking.
+
+> Naming: the notebooks and the demo call the two features **Feature A = packet size (`PKT_SIZE`)** and
+> **Feature B = TCP flags (`TCP_FLAGS`)**. The presentation uses the plain feature names, because the letters
+> are unrelated to attack Groups A and B.
 
 ## Repository structure
 ```
@@ -30,9 +34,9 @@ final/notebooks/                LLM experiments and evaluation (Minkyu Kang)
   03_prompt_build.ipynb        LLM prompts (formats f1–f3, hint conditions, ablations, confirmation prompts)
   04_llm_api.ipynb             Gemini 3.5 Flash-Lite runs (discovery + confirmation)
   05_llm_open.ipynb            Qwen3-8B runs (discovery + confirmation)
-  06_eval.ipynb                Cost-weighted evaluation, permutation tests, Feature A/B selection, figures for the demo
+  06_eval.ipynb                Cost-weighted evaluation, permutation tests, selection of the two features, figures for the demo
 demo/                          Streamlit audit console (Taeyeong Kim)
-  streamlit_app.py               4 tabs: site compatibility & gate, rule ON/OFF lab, feature deletion stress test, consensus blind spot
+  streamlit_app.py               Tabs 1–3 implement the 3-step check (distribution gate, rule ON/OFF, feature deletion stress test); Tab 4 shows a known limit
   requirements.txt
 midterm_eda/                   Midterm EDA of NF-UNSW-NB15-v2 (preliminary exploration)
 ```
@@ -54,6 +58,9 @@ pip install -r demo/requirements.txt
 streamlit run demo/streamlit_app.py
 ```
 All result tables are embedded in the app. A Gemini key is optional (only for custom packets) and is read from Streamlit secrets or the `GEMINI_API_KEY` environment variable.
+
+## Presentation
+The slides (PDF) were submitted separately. Section 07 of the slides maps the three check steps to demo Tabs 1–3.
 
 ## Data
 The datasets are not stored in this repository because of their size.
